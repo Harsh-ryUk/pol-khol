@@ -153,3 +153,4 @@ html:not([lang=hi-Latn],[lang=en]) .strip{font-size:clamp(14px,4.3vw,18px);paddi
 .flat .whole{transform:translate(-54%,calc(var(--w)*-40% - 0%)) rotate(89deg) scale(.88)}.push .ground,.plank .ground,.flat .ground{left:4%;right:4%}.flat .arm.l{--a:70deg}.flat .arm.r{--a:-120deg}.held .puppet *{animation-play-state:paused!important}
 @media (max-height:790px){#pose{margin:-14px 0 -6px;font-size:15px}}
 main{padding-bottom:max(24px,env(safe-area-inset-bottom))}#result{padding-bottom:max(90px,env(safe-area-inset-bottom))}   /* room to scroll clear of the phone browser's floating bar */
+#share{font-size:20px;font-weight:800;line-height:1.2;margin-top:2px}#rows.four{gap:6px}#rows.four .stat{padding-inline:2px}html:is([lang=hi-Latn],[lang=en]) #rows.four .stat dd{font-size:20px;line-height:1.4}#rows.four .stat :is(dt,small){font-size:14px}

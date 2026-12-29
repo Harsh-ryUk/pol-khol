@@ -123,3 +123,12 @@ let [got, stray] = seen(outline(shot((x, y) => (tub(x, y) ? (y % 20 < 6 ? [240, 
 [got] = seen(outline(shot((x, y) => (tub(x, y) && !(y > 98 && x > 40 && x < 80) ? [30, 120, 60] : table(x, y))), W, H)); assert.ok(got > .93, 'bite ' + got);
 assert.equal(outline(shot(() => [128, 128, 128]), W, H)?.length ?? null, outline(shot(() => [128, 128, 128]), W, H) ? W * H : null);   // a blank photo never crashes
 console.log('photo toon ok');
+
+import { headline } from './public/court.js';
+import { usual } from './public/label.js';
+// the headline is the packet's worst item, not always sugar
+assert.deepEqual(headline(SAMPLES.chips.label, 52), { id: 'FAT', text: '7.6 g saturated fat', share: 'Din ki limit ka 35%' }); assert.equal(headline(SAMPLES.biscuit.label, 60).text, '5 chammach cheeni'); assert.equal(headline(SAMPLES.cola.label, 600).id, 'CHEENI');
+assert.equal(headline(cleanLabel({ basis: '100g', energy_kcal: 300, total_sugars_g: 1, sodium_mg: 2000, saturated_fat_g: 1 }), 50).text, '2.5 g namak'); assert.equal(headline(cleanLabel({ basis: '100g', energy_kcal: 350, total_sugars_g: 1, saturated_fat_g: 1, sodium_mg: 100 }), 30).text, 'Sab limit ke andar'); assert.equal(headline(cleanLabel({ basis: '100g', energy_kcal: 350, total_fat_g: 1 }), 30).text, 'Poore number nahi likhe');
+for (const k of ['7.6 g saturated fat', '2.5 g namak', '0.5 g trans fat', 'Sab limit ke andar', 'Din ki limit ka 35%']) assert.ok(base[shape(k)], k);
+assert.deepEqual([usual({ net: 60, serving: 20 }), usual({ net: 400, serving: 30 }), usual({ net: 200, serving: null }), usual({ net: 600, serving: 200, basis: '100ml' }), usual({ net: 1000, serving: null, basis: '100ml' }), usual({ net: null, serving: null })], [60, 30, 50, 600, 200, 100]);
+console.log('headline ok');

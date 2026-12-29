@@ -6,8 +6,9 @@ import { start } from '/lang.js';
 import { setup as posters } from '/poster.js';
 import { seat } from '/actors.js';
 import { lookOf, wear } from '/toon.js';
+import { headline } from '/court.js';
 import { wake as wakeAudio, beep, fanfare } from '/sound.js';
-import { FIELDS, amounts, spoons, dayShare, level, impossible, disagreements } from '/label.js';
+import { FIELDS, amounts, spoons, dayShare, level, impossible, disagreements, usual } from '/label.js';
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const show = id => { for (const s of ['home', 'scan', 'result', 'court', 'saza', 'duel']) $(s).hidden = s !== id; scrollTo(0, 0); };
@@ -98,7 +99,7 @@ const TIDY = n => (n || 'Yeh packet').toLowerCase();
 function open(l, second, which = null) {
   label = l; sample = which; $('trial').disabled = $('mine').disabled = $('rival').disabled = true; $('more').hidden = rivals; $('trial').textContent = 'Check ho raha hai…'; dress(); unsure = new Set(); doubts = [];
   $('name').textContent = TIDY(l.name);
-  grams = l.net || l.serving || 100; $('grams').value = grams; $('unit').textContent = l.basis === '100ml' ? 'ml' : 'g';
+  grams = usual(l); $('grams').value = grams; $('unit').textContent = l.basis === '100ml' ? 'ml' : 'g';
   $('fix').open = false; drawAmount(); drawFields(); draw(); show('result'); $('big').focus({ preventScroll: true });
   status('', '');
   second.then(t => {
@@ -107,7 +108,7 @@ function open(l, second, which = null) {
     if (t === null) { ready(); return status('warn', 'Number packet se mila lo.'); }
     unsure = new Set(disagreements(label, t)); recheck(); 
     // Never total up a pack weight the second reader could not confirm.
-    if (doubts.includes('net') && grams === label.net) { grams = (!doubts.includes('serving') && label.serving) || 100; $('grams').value = grams; }
+    if (doubts.includes('net')) { grams = (!doubts.includes('serving') && label.serving) || 100; $('grams').value = grams; }
     settle(); drawFields(); drawAmount(); draw(); if (!doubts.length && !rivals) prepare(label, grams, true);
   });
 }
@@ -125,31 +126,33 @@ function drawAmount() {
   const u = $('unit').textContent, opts = [];
   if (label.serving && label.serving !== label.net && !doubts.includes('serving')) opts.push(['1 serving', label.serving]);
   if (label.net && !doubts.includes('net')) opts.push(['Aadha', label.net / 2], ['Poora', label.net]);
+  if (!opts.some(o => o[1] === grams) && grams > 0) opts.unshift([`${fmt(grams)} ${u}`, grams]);   // the amount in use is always one of the buttons
   $('chips').replaceChildren(...opts.map(([t, g]) => { const b = el('button', { type: 'button', textContent: t, title: `${fmt(g)} ${u}`, onclick() { grams = g; $('grams').value = g; drawAmount(); draw(); } }); b.setAttribute('aria-pressed', g === grams); return b; }));
 }
 function drawFields() {
   $('basis').textContent = { '100g': 'Packet par har 100 g mein', '100ml': 'Packet par har 100 ml mein', serving: 'Packet par har serving mein' }[label.basis];
   $('fields').replaceChildren(...['net', 'serving', ...FIELDS].filter(f => get(f) !== null || !['energy_kj', 'salt_g'].includes(f)).map(f => {
     const i = el('input', { type: 'number', min: 0, step: 'any', inputMode: 'decimal', value: get(f) ?? '', placeholder: '–' });
-    i.onchange = () => { set(f, i.value === '' || !(+i.value >= 0) ? null : +i.value); if (f === 'net' && label.net) { grams = label.net; $('grams').value = grams; } unsure.delete(f); recheck(); settle(); drawFields(); drawAmount(); draw(); };
+    i.onchange = () => { set(f, i.value === '' || !(+i.value >= 0) ? null : +i.value); if (f === 'net' && label.net) { grams = usual(label); $('grams').value = grams; } unsure.delete(f); recheck(); settle(); drawFields(); drawAmount(); draw(); };
     const row = el('label', { className: 'field' + (doubts.includes(f) ? ' bad' : '') }, NAMES[f], i);
     if (doubts.includes(f)) {
       row.append(el('em', { textContent: 'Pakka yahi likha hai?' }));
-      if (unsure.has(f) && !impossible(label).includes(f)) row.append(el('button', { type: 'button', textContent: 'Haan, yahi likha hai', onclick(ev) { ev.preventDefault(); unsure.delete(f); recheck(); if (f === 'net') { grams = label.net; $('grams').value = grams; } settle(); drawFields(); drawAmount(); draw(); } }));
+      if (unsure.has(f) && !impossible(label).includes(f)) row.append(el('button', { type: 'button', textContent: 'Haan, yahi likha hai', onclick(ev) { ev.preventDefault(); unsure.delete(f); recheck(); if (f === 'net') { grams = usual(label); $('grams').value = grams; } settle(); drawFields(); drawAmount(); draw(); } }));
     }
     return row;
   }));
 }
 function draw() {
-  const a = amounts(label, grams), s = spoons(a.sugar_g), some = s === 0 && a.sugar_g > 0, whole = Math.floor(s ?? 0), n = Math.min(30, whole);
-  $('big').textContent = s === null ? 'Cheeni likhi hi nahi' : some ? '1 chammach se kam cheeni' : s === 0 ? 'Cheeni zero' : `${fmt(s)} chammach cheeni`;
+  const a = amounts(label, grams), top = headline(label, grams), s = top.id === 'CHEENI' ? spoons(a.sugar_g) : 0, n = Math.min(30, Math.floor(s));
+  $('big').textContent = top.text; $('share').textContent = top.share; $('share').hidden = !top.share;
   // ponytail: draws at most 30 spoons, the number above stays exact.
-  $('spoons').replaceChildren(...Array.from({ length: n + (s % 1 ? 1 : 0) }, (_, i) => { const p = el('img', { src: '/cast/spoon.webp', alt: '', className: i === n ? 'half' : '' }); p.style.setProperty('--i', i); return p; }));
+  $('spoons').hidden = !s; $('spoons').replaceChildren(...Array.from({ length: n + (s % 1 ? 1 : 0) }, (_, i) => { const p = el('img', { src: '/cast/spoon.webp', alt: '', className: i === n ? 'half' : '' }); p.style.setProperty('--i', i); return p; }));
   $('spoons').style.setProperty('--w', n > 12 ? '52px' : n > 6 ? '66px' : n > 3 ? '84px' : '104px');
   const stat = (name, value, key, x) => { const lv = key ? level(dayShare(key, x)) : 'info'; return el('div', { className: 'stat ' + lv }, el('dt', { textContent: name }), el('dd', { textContent: value }), el('small', { textContent: { ok: 'Theek', high: 'Zyada', 'very-high': 'Bahut zyada', unknown: 'Nahi likha' }[lv] || 'kcal' })); };
-  const say = (x, d) => (x === null ? '?' : `${fmt(x, d)} g`), trans = level(dayShare('trans_fat_g', a.trans_fat_g));
-  $('rows').replaceChildren(stat('Calories', a.energy_kcal === null ? '?' : fmt(a.energy_kcal, 0)), stat('Namak', say(a.sodium_mg === null ? null : a.sodium_mg / 400), 'sodium_mg', a.sodium_mg),
-    trans === 'high' || trans === 'very-high' ? stat('Trans fat', say(a.trans_fat_g), 'trans_fat_g', a.trans_fat_g) : stat('Sat. fat', say(a.saturated_fat_g), 'saturated_fat_g', a.saturated_fat_g));
+  const say = (x, d) => (x === null ? '?' : `${fmt(x, d)} g`), salt = a.sodium_mg === null ? null : a.sodium_mg / 400, trans = ['high', 'very-high'].includes(level(dayShare('trans_fat_g', a.trans_fat_g)));
+  // The headline has the worst item, so the cards show the others.
+  const cards = [['CHEENI', 'Cheeni', say(a.sugar_g), 'sugar_g', a.sugar_g], ['NAMAK', 'Namak', say(salt), 'sodium_mg', a.sodium_mg], ['FAT', 'Sat. fat', say(a.saturated_fat_g), 'saturated_fat_g', a.saturated_fat_g], ...(trans ? [['TRANS', 'Trans fat', say(a.trans_fat_g), 'trans_fat_g', a.trans_fat_g]] : [])].filter(c => c[0] !== top.id);
+  $('rows').replaceChildren(stat('Calories', a.energy_kcal === null ? '?' : fmt(a.energy_kcal, 0)), ...cards.map(c => stat(...c.slice(1)))); $('rows').classList.toggle('four', cards.length > 2);
 }
 
 /* ---------- buttons ---------- */

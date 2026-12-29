@@ -43,6 +43,14 @@ export function evidence(label, grams) {
   return { kind: kindOf(label), tokens, en, charges, verdict: charges.length ? 'guilty' : complete ? 'clean' : 'unclear' };
 }
 
+// The big line on the result screen: the packet's own worst item, whatever it is.
+export function headline(label, grams) {
+  const a = amounts(label, grams), e = evidence(label, grams), top = e.charges[0], n = x => x.toLocaleString('en-IN', { maximumFractionDigits: 1 });
+  if (!top) return { id: null, text: e.verdict === 'clean' ? 'Sab limit ke andar' : 'Poore number nahi likhe', share: '' };
+  const text = { CHEENI: () => (spoons(a.sugar_g) ? `${n(spoons(a.sugar_g))} chammach cheeni` : '1 chammach se kam cheeni'), NAMAK: () => `${n(a.sodium_mg / 400)} g namak`, FAT: () => `${n(a.saturated_fat_g)} g saturated fat`, TRANS: () => `${n(a.trans_fat_g)} g trans fat` }[top.id]();
+  return { id: top.id, text, share: `Din ki limit ka ${top.pct}%` };
+}
+
 const HINDI = {};
 const RULING = {
   CHEENI: 'Mulzim ko cheeni chhupane ka doshi paaya jaata hai! Aaj ke liye aur meetha band.',

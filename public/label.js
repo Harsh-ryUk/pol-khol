@@ -41,6 +41,11 @@ export function amounts(label, grams) {
     sodium_mg: scale(v.sodium_mg ?? (v.salt_g === null ? null : v.salt_g * 400)),
   };
 }
+// A small pack is usually finished in one go. A family pack is not, so that starts at one serving.
+export function usual(label) {
+  const ml = label.basis === '100ml'; if (label.net && label.net <= (ml ? 600 : 150)) return label.net;
+  return label.serving || (label.net ? Math.min(label.net, ml ? 200 : 50) : ml ? 200 : 100);
+}
 export const spoons = g => (g === null ? null : Math.round((g / SPOON_G) * 2) / 2);
 export const dayShare = (key, x) => (x === null ? null : Math.round((x / LIMITS[key]) * 100));
 // 20% of a day's limit from one snack is the usual line for "high".

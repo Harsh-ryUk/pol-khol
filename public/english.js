@@ -92,6 +92,7 @@ Haan, yahi likha hai = Yes, this is what is written
 Cheeni likhi hi nahi = Sugar is not written at all
 1 chammach se kam cheeni = Less than 1 teaspoon of sugar
 Cheeni zero = Zero sugar
+Sab limit ke andar = Everything is within the limit
 1 chammach cheeni = 1 teaspoon of sugar
 5 chammach cheeni = 5 teaspoons of sugar
 2.2 g namak = 2.2 g salt
