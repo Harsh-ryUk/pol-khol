@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2542d">
+<meta name="description" content="Packet ka label scan karo. Andar kitni cheeni, namak aur fat hai, packet khud qubool karega.">
+<title>Pol Khol</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23ffd34d'/><path d='M7 8v16M11 8v16M14 8v16M19 8v16M22 8v16M25 8v16' stroke='%233a0a12' stroke-width='2'/><path d='M4 16h24' stroke='%23f2542d' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Shrikhand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main id="home">
+  <label class="tongue"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3.4 3 3.4 16 0 19M12 2.5c-3.4 3-3.4 16 0 19"/></svg><select id="lang" aria-label="Bhasha"></select></label>
+  <h1>Pol Khol</h1>
+  <p class="strip">Label dikhao, sach dekho!</p>
+  <div class="trio" role="group" aria-label="Sample packets">
+    <button data-sample="chips" aria-label="Chips try karo"></button><button data-sample="cola" aria-label="Cola try karo"></button><button data-sample="biscuit" aria-label="Biscuit try karo"></button>
+  </div>
+  <p class="soft">Packet nahi hai? Inme se koi dabao.</p>
+  <button class="go" id="start">Scan karo</button>
+  <p class="links"><label class="link">Photo chuno<input type="file" id="file" accept="image/*"></label><button class="link" id="versus">Packet vs packet</button></p>
+</main>
+
+<div id="scan" hidden>
+  <video id="cam" playsinline muted autoplay></video><img id="still" alt="" hidden>
+  <div class="frame"><i class="laser"></i></div>
+  <button class="x" id="close" aria-label="Band karo"></button>
+  <p id="hint" role="status" aria-live="polite"></p>
+  <button id="snap" aria-label="Photo lo"></button>
+</div>
+
+<main id="result" hidden>
+  <button class="x" id="home-again" aria-label="Shuru se"></button>
+  <div class="hero" id="hero"></div>
+  <p class="soft" id="name"></p>
+  <h2 id="big" tabindex="-1"></h2>
+  <div class="spoons" id="spoons" aria-hidden="true"></div>
+  <div id="chips" role="group" aria-label="Kitna khaya"></div>
+  <dl id="rows"></dl>
+  <p id="check" role="status" aria-live="polite"></p>
+  <button class="go" id="trial" disabled>Adalat le chalo</button>
+  <p class="links" id="more"><button class="link" id="mine">Workout dekho</button><button class="link" id="rival">Packet vs packet</button></p>
+  <details id="fix"><summary>Poora label</summary>
+    <label class="field">Kitna khaya (<span id="unit">g</span>)<input id="grams" type="number" inputmode="decimal" min="0" max="5000" step="any"></label>
+    <p class="soft" id="basis"></p><div id="fields"></div>
+    <p class="soft">Limits ek adult ke 2,000 kcal din ke hisaab se. Yeh medical salah nahi hai.</p>
+  </details>
+</main>
+
+<main id="court" hidden>
+  <button class="x" id="exit" aria-label="Band karo"></button><button id="next">Aage</button>
+  <div class="stage">
+    <p id="shout" hidden></p><p id="exhibit" hidden></p><p id="verdict" role="status" hidden></p>
+  </div>
+  <section class="talk">
+    <p id="who"></p><p id="line" aria-live="polite"></p><p id="mute" class="soft" hidden>Awaaz nahi aa rahi, padh lo.</p>
+    <form id="floor" hidden>
+      <button type="button" id="talk" aria-label="Bolo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
+      <div id="picks"></div>
+      <div class="write" hidden><input id="typed" maxlength="200" autocomplete="off" aria-label="Yahan likho"><button type="submit">Bhejo</button></div>
+      <p class="links"><button type="button" class="link" id="write">Likho</button><button type="button" class="link" id="pass"></button></p>
+    </form>
+    <div id="ends" hidden><button class="go" id="yours">Ab aapki baari</button><button class="link" id="wanted">WANTED poster</button><p class="links"><button class="link" id="replay">Phir se</button><button class="link" id="back">Receipt</button></p></div>
+  </section>
+</main>
+
+<main id="saza" hidden>
+  <button class="x" id="saza-back" aria-label="Band karo"></button>
+  <form id="me" novalidate>
+    <div class="hero" id="coach-1"></div>
+    <h2 tabindex="-1" id="me-title">Mujhe khaya kisne?</h2>
+    <div class="pair"><label>Wazan (kg)<input id="kg" type="number" inputmode="decimal" step="any"></label><label>Height (cm)<input id="cm" type="number" inputmode="decimal" step="any"></label></div>
+    <label class="tick"><input id="minor" type="checkbox">18 saal se chhota hoon</label>
+    <p id="me-error" class="bad" role="alert"></p>
+    <button class="go" type="submit">Saza sunao</button><button class="link" type="button" id="skip">Bina bataye chalo</button>
+    <p class="soft">Yeh sirf isi phone mein rehta hai.</p>
+  </form>
+  <section id="order" hidden>
+    <div class="gym" id="show"></div>
+    <h2 id="saza-title" tabindex="-1"></h2><p class="soft" id="ate"></p>
+    <div class="tabs" role="group" aria-label="Workout"></div>
+    <dl id="times"></dl><p id="times-note"></p>
+    <button class="go" id="begin">5 minute shuru karo</button>
+    <div id="body"></div>
+    <details><summary>Zaroori baatein</summary><ul id="advice"></ul></details>
+    <p class="links"><button class="link" id="edit">Details badlo</button><button class="link" id="wipe">Details mitao</button></p>
+  </section>
+  <section id="round" hidden>
+    <div class="gym" id="train"></div><p id="taunt" aria-live="polite"></p>
+    <div class="now"><div><h2 id="move"></h2><p id="tip"></p></div><p id="clock" role="timer"></p></div>
+    <ol id="nth" aria-label="Minute"><li></li><li></li><li></li><li></li><li></li></ol>
+    <p class="links"><button class="link" id="quit">Haar maan li</button><button class="link" id="pause">Ruko</button></p>
+  </section>
+  <section id="bail" hidden>
+    <div class="gym" id="fallen"></div>
+    <h2 tabindex="-1" id="bail-title">Zamanat mil gayi!</h2><p id="bail-text"></p>
+    <button class="go" id="bail-card">Zamanat card</button><p class="links"><button class="link" id="bail-again">Agla packet scan karo</button><button class="link" id="bail-back">Saza phir dekho</button></p>
+  </section>
+</main>
+
+<main id="duel" hidden>
+  <button class="x" id="duel-exit" aria-label="Band karo"></button><button id="duel-next" class="skip" hidden>Aage</button>
+  <div class="ring" id="ring"><div class="judge"></div><div class="a"></div><div class="b"></div><button class="x drop" id="drop-a" aria-label="Packet hatao"></button><button class="x drop" id="drop-b" aria-label="Packet hatao"></button></div>
+  <section class="talk">
+    <h2 id="duel-title" tabindex="-1"></h2>
+    <div id="choose"><div class="picks"><button data-pick="chips" aria-label="Chips try karo"></button><button data-pick="cola" aria-label="Cola try karo"></button><button data-pick="biscuit" aria-label="Biscuit try karo"></button></div><button class="go" id="duel-scan">Scan karo</button><label class="link">Photo chuno<input type="file" id="duel-file" accept="image/*"></label></div>
+    <div id="ready" hidden><div class="tabs" id="sizes"><button id="size-same">Barabar 100 g</button><button id="size-pack">Poora packet</button></div><button class="go" id="duel-go">Ladao</button></div>
+    <div id="fight" hidden><div id="tally" hidden></div><p id="duel-who"></p><p id="duel-line" aria-live="polite"></p><div id="duel-ends" hidden><button class="go" id="duel-again">Phir se</button><button class="link" id="duel-new">Naya muqabla</button></div></div>
+  </section>
+</main>
+<dialog id="card"><img id="card-pic" alt=""><button class="go" id="card-share">Share karo</button><button class="link" id="card-close">Band karo</button></dialog>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

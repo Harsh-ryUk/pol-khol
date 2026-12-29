@@ -1,0 +1,11 @@
+{
+  "name": "pol-khol",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node --env-file=${SARVAM_ENV:-$HOME/.sarvam.env} dev.js", "test": "node test.js",
+    "languages": "node --env-file=$HOME/.sarvam.env tools/languages.mjs bn mr ta te kn",
+    "voices": "node --env-file=${SARVAM_ENV:-$HOME/.sarvam.env} tools/voices.mjs"
+  }
+}
