@@ -2,6 +2,8 @@
 
 **Label dikhao, sach dekho!** Point your phone at the nutrition label on any packet. It reads the numbers, puts the packet on trial in a kitchen courtroom, and makes it work off its own calories.
 
+**Try it: https://pol-khol.vercel.app** (best on a phone)
+
 ![Pol Khol screens](docs/screens.jpg)
 
 Nutrition labels are on every packet, but few people read them. "32.5 g added sugar per 100 g" means little. "5 spoons of sugar, 78% of your day's limit", confessed by a crying biscuit, is harder to forget.
