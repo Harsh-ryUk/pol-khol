@@ -1,15 +1,19 @@
 // The courtroom: one rendered room, small cut-outs for every expression, and a camera that moves over it.
 const plan = fetch('/court/set.json').then(r => r.json());
-const FRAMES = ['0', '1', '2', 'b'];
+import { skin } from '/toon.js';
+const FRAMES = ['0', '1', '2', 'b'], RAIL = .736, FLOOR = .769, SIZE = .4;   // rail top, dock floor and toon size, as shares of the room picture
 
 export async function enter(stage, kind) {
   const set = await plan, [W, H] = set.size, room = document.createElement('div'); room.className = 'room';
   const pic = name => { const at = set.at[name], i = Object.assign(new Image(), { alt: '', src: `/court/${name}.webp` }); i.style.cssText = `left:${at[0] * 100}%;top:${at[1] * 100}%;width:${at[2] * 100}%;height:${at[3] * 100}%`; return i; };
   room.append(Object.assign(new Image(), { alt: '', src: '/court/room.webp', className: 'on wall' }));
+  const toon = skin(kind), dock = document.createElement('div'); dock.className = 'dock';
+  const stand = f => { const i = Object.assign(new Image(), { alt: '', src: toon.frames[f] }), S = SIZE * W, lift = Math.min(FLOOR - RAIL, Math.max(0, .15 - (toon.h * S / H - (FLOOR - RAIL)))); i.style.cssText = `left:${50 - SIZE / .5 * 50}%;width:${SIZE / .5 * 100}%;bottom:calc(${(RAIL - FLOOR + lift) / RAIL * 100}% - ${.12 * S / H / RAIL * 100}%)`; dock.append(i); return i; };
+  if (toon) room.append(dock);
   const gasp = pic('gasp'); room.append(gasp);
   const cast = {};
   for (const who of ['judge', 'lawyer', 'defence', 'stomach', 'packet']) {
-    const pics = {}; for (const f of FRAMES) if (who === 'packet' || f !== '0') room.append(pics[f] = pic(`${who === 'packet' ? kind : who}_${f}`));
+    const pics = {}; for (const f of FRAMES) if (who === 'packet' || f !== '0') { if (who === 'packet' && toon) pics[f] = stand(f); else room.append(pics[f] = pic(`${who === 'packet' ? kind : who}_${f}`)); }
     let now = '0', since = 0; pics[0]?.classList.add('on');
     const to = f => { if (f === now) return; pics[f]?.classList.add('on'); pics[now]?.classList.remove('on'); now = f; since = performance.now(); };
     (function blink() { setTimeout(() => { if (!room.isConnected) return; if (now === '0') { to('b'); setTimeout(() => now === 'b' && to('0'), 130); } blink(); }, 1500 + Math.random() * 3500); })();

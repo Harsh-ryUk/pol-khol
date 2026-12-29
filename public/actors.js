@@ -1,8 +1,9 @@
 // The rendered cast. Each character is four pictures: mouth shut, half open, open, and a blink.
+import { art, skin } from '/toon.js';
 export function seat(box, name) {
   if (box.dataset.cast === name) return box.actor;
-  const wrap = Object.assign(document.createElement('span'), { className: 'actor' }), pics = {}; let now = '0', changed = 0;
-  for (const f of ['0', '1', '2', 'b']) { const i = Object.assign(new Image(), { alt: '', decoding: 'async', src: `/cast/${name}_${f}.webp` }); pics[f] = i; wrap.append(i); }
+  const wrap = Object.assign(document.createElement('span'), { className: 'actor' + (skin(name) ? ' photo' : '') }); if (skin(name)) wrap.style.setProperty('--w', skin(name).w); const pics = {}; let now = '0', changed = 0;
+  for (const f of ['0', '1', '2', 'b']) { const i = Object.assign(new Image(), { alt: '', decoding: 'async', src: art(name, f) }); pics[f] = i; wrap.append(i); }
   pics[0].className = 'on'; box.replaceChildren(wrap); box.dataset.cast = name;
   const to = f => { if (f !== now) { pics[now].className = ''; pics[f].className = 'on'; now = f; } };
   (function blink() { setTimeout(() => { if (!box.isConnected || box.actor?.wrap !== wrap) return; if (now === '0') { to('b'); setTimeout(() => now === 'b' && to('0'), 130); } blink(); }, 1800 + Math.random() * 3200); })();

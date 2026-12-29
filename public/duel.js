@@ -1,5 +1,6 @@
 // Packet vs packet: pick two, watch them argue in the courtyard, see which is less bad.
 import { evidence, kindOf } from '/court.js';
+import { lookOf } from '/toon.js';
 import { versus, house, DUEL_OPEN, ROUND, DUEL_END } from '/versus.js';
 import { voicebox } from '/voices.js';
 import { chunks } from '/trial.js';
@@ -21,7 +22,7 @@ export function setup() {
   leave(); seat(side('judge'), 'judge'); stage.className = 'ring';
   for (const s of ['a', 'b']) {
     const box = side(s), p = pair[s]; box.classList.toggle('empty', !p); box.classList.remove('won', 'lost', 'hit', 'lunge');
-    if (p) seat(box, kindOf(p.label)); else { box.replaceChildren(); delete box.dataset.cast; box.actor = null; }
+    if (p) seat(box, lookOf(p.label)); else { box.replaceChildren(); delete box.dataset.cast; box.actor = null; }
     const drop = $('drop-' + s); drop.hidden = !p; drop.onclick = () => { if (s === 'a') pair.a = pair.b; pair[pair.a && s === 'a' ? 'b' : s] = null; setup(); };
   }
   const full = pair.a && pair.b, pack = full && pair.a.label.net && pair.b.label.net; if (!pack) equal = true;

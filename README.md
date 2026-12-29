@@ -11,6 +11,7 @@ Built for the Sarvam Year-End Hackathon, track: **Hit the Gym**.
 ## What it does
 
 - **Scan:** the camera beeps by itself once the label is sharp and steady. Sugar is shown in spoons; calories, salt and saturated fat are shown for the amount you ate.
+- **Photo toon:** photograph the front of any packet, even ice cream, and it becomes the character: cut out, given a face, and sent to court. This happens on the phone, so the photo is never uploaded.
 - **Trial:** Vakil Karela argues against the packet, Vakil Gulab Jamun defends it, your own stomach is the witness and Judge Cooker decides.
 - **Your turn:** question the packet by voice or text, then announce its punishment.
 - **Workout saza:** how long to walk, run, lift or dance it off, using your weight if you give it. The packet does a five-minute round with you.

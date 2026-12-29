@@ -1,6 +1,6 @@
 // The app is written in Hinglish. In any other language, ready-made text comes from /lang/xx.json and new lines go through Mayura.
-export const LANGS = { hi: 'Hinglish', en: 'English', bn: 'বাংলা', gu: 'ગુજરાતી', kn: 'ಕನ್ನಡ', ml: 'മലയാളം', mr: 'मराठी', od: 'ଓଡ଼ିଆ', pa: 'ਪੰਜਾਬੀ', ta: 'தமிழ்', te: 'తెలుగు' };
-const FACE = { bn: 'Baloo Da 2', gu: 'Baloo Bhai 2', kn: 'Baloo Tamma 2', ml: 'Baloo Chettan 2', od: 'Baloo Bhaina 2', pa: 'Baloo Paaji 2', ta: 'Baloo Thambi 2', te: 'Baloo Tammudu 2' };
+export const LANGS = { hi: 'Hinglish', en: 'English', bn: 'বাংলা', kn: 'ಕನ್ನಡ', mr: 'मराठी', ta: 'தமிழ்', te: 'తెలుగు' };
+const FACE = { bn: 'Baloo Da 2', kn: 'Baloo Tamma 2', ta: 'Baloo Thambi 2', te: 'Baloo Tammudu 2' };
 const NUM = /\d(?:[\d,.]*\d)?/g, KEY = 'polkhol.lang';
 // "7 chammach cheeni" and "3 chammach cheeni" share one entry: numbers are lifted out and put back untouched.
 export const shape = text => text.replace(NUM, '#');

@@ -104,6 +104,7 @@ assert.equal(englishFault('We found {CHEENI} here!', '{CHEENI} nikli hai!'), '')
 for (const t of [...Object.values(SAMPLES).flatMap(s => s.lines.map(l => l.text)), ...[...Object.values(E), clean, vague].flatMap(e => fallback(e).map(l => l.text)), ...Object.keys(JOKES).flatMap(taunts), ...STALLS, ...Object.values(QUIPS), ...PLEAS, ...BANTER, ...Object.values(DUEL_END), ...Object.values(ROUND), DUEL_OPEN]) assert.ok(ENGLISH[t], t);
 const base = JSON.parse(await readFile('public/lang/en.json', 'utf8')), slots = t => (t.match(/#\d/g) || []).sort().join();
 for (const f of await readdir('public/lang')) { const d = JSON.parse(await readFile('public/lang/' + f, 'utf8')); for (const [k, v] of Object.entries(base)) { assert.ok(d[k], f + ' has no: ' + k); assert.equal(slots(d[k]), slots(v), f + ' ' + k); } }
+const { LANGS } = await import('./public/lang.js'); assert.deepEqual(Object.keys(LANGS).filter(k => k !== 'hi').sort(), (await readdir('public/lang')).map(f => f.slice(0, -5)).sort());   // the menu offers exactly the languages that exist
 console.log('languages ok');
 
 const { rows } = await import('./lib/contest.js');
@@ -112,3 +113,13 @@ assert.deepEqual(rows('Vakil Karela: Pakda gaya!\n**Vakil Gulab Jamun** — Mera
 assert.equal(C2.unlorded('Chamak ke peeche {FAT} hai, my lord!'), 'Chamak ke peeche {FAT} hai!'); assert.equal(C2.unlorded('My lord, yeh jhooth hai!'), 'Yeh jhooth hai!');
 assert.match(C2.fault(swap(3, 'Main Vakil Karela hoon, sach bolta hoon!'), E.biscuit), /own name/);
 console.log('writer rows ok');
+
+import { outline } from './public/toon.js';
+// a red tub on a striped table, a blank wall, and a tub with a bite-coloured patch at its foot
+const W = 120, H = 150, shot = f => { const d = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) d.set([...f(x, y), 255], (y * W + x) * 4); return d; };
+const table = (x, y) => (x % 9 < 4 ? [150, 120, 90] : [170, 140, 105]), tub = (x, y) => x > 25 && x < 95 && y > 30 && y < 125;
+const seen = m => { let hit = 0, all = 0, stray = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const t = tub(x, y), on = m[y * W + x]; if (t) { all++; hit += on; } else stray += on; } return [hit / all, stray / all]; };
+let [got, stray] = seen(outline(shot((x, y) => (tub(x, y) ? (y % 20 < 6 ? [240, 240, 235] : [200, 30, 25]) : table(x, y))), W, H)); assert.ok(got > .93 && stray < .08, 'tub ' + got + ' ' + stray);
+[got] = seen(outline(shot((x, y) => (tub(x, y) && !(y > 98 && x > 40 && x < 80) ? [30, 120, 60] : table(x, y))), W, H)); assert.ok(got > .93, 'bite ' + got);
+assert.equal(outline(shot(() => [128, 128, 128]), W, H)?.length ?? null, outline(shot(() => [128, 128, 128]), W, H) ? W * H : null);   // a blank photo never crashes
+console.log('photo toon ok');

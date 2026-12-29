@@ -5,6 +5,7 @@ import { voicebox } from '/voices.js';
 import { WORKOUTS, ADVICE, plan, readMe, minutesFor, burn, bmiNote } from '/saza.js';
 import { seat } from '/actors.js';
 import { trainer, load } from '/gym.js';
+import { lookOf } from '/toon.js';
 import { bail, show as frame } from '/poster.js';
 import { wake, beep, gavel, fanfare, say, hush } from '/sound.js';
 const $ = id => document.getElementById(id), el = (t, p = {}, ...k) => { const n = Object.assign(document.createElement(t), p); n.append(...k); return n; };
@@ -19,8 +20,8 @@ export function stop() { turn++; clearInterval(timer); clearInterval(parade); fo
 
 export function sentence(label, grams) {
   stop(); const e = evidence(label, grams);
-  now = { kcal: amounts(label, grams).energy_kcal, name: label.name || 'Packet', e, clip: voicebox(label, grams, e) };
-  seat($('coach-1'), e.kind);
+  now = { kcal: amounts(label, grams).energy_kcal, name: label.name || 'Packet', e, look: lookOf(label), clip: voicebox(label, grams, e) };
+  seat($('coach-1'), now.look);
   me ? order() : ask();
 }
 function ask() { stop(); $('kg').value = me?.kg ?? ''; $('cm').value = me?.cm ?? ''; $('minor').checked = !!me?.minor; $('me-error').textContent = ''; step('me'); $('me-title').focus({ preventScroll: true }); }
@@ -47,7 +48,7 @@ function order() {
   $('advice').replaceChildren(...[...charges, ...(p.count ? ['Workout ka time ek andaaza hai.', 'Workout calories kharch karta hai. Cheeni, namak aur fat ka asar isse mit nahi jaata.'] : []), ...(p.bmi === null ? [] : ['BMI sirf ek andaaza hai. Yeh muscle aur fat mein fark nahi karta.']), 'Chot, bimari ya pregnancy ho toh pehle doctor se poochho. Yeh medical salah nahi hai.'].map(t => el('li', { textContent: t })));
   $('wipe').hidden = !me?.kg && !me?.cm && !me?.minor;
   // The packet shows the chosen workout, move after move, getting less and less happy about it.
-  clearInterval(parade); let i = 0; const next = () => { const m = i++ % 5; show.play(now.e.kind, type, m, WORKOUTS[type].moves[m][0]); load(now.e.kind, type + ((m + 1) % 5 + 1)); }; next(); parade = setInterval(next, 2600);
+  clearInterval(parade); let i = 0; const next = () => { const m = i++ % 5; show.play(now.look, type, m, WORKOUTS[type].moves[m][0]); load(now.look, type + ((m + 1) % 5 + 1)); }; next(); parade = setInterval(next, 2600);
   step('order'); $('saza-title').focus({ preventScroll: true });
 }
 
@@ -60,14 +61,14 @@ $('begin').onclick = async () => {
   };
   step('round'); navigator.wakeLock?.request('screen').then(l => { mine === turn ? lock = l : l.release(); }, () => {});
   let done = 0, last = Date.now(), minute = -1, paused = false;
-  const pause = on => { paused = on; last = Date.now(); $('pause').textContent = on ? 'Chalu karo' : 'Ruko'; if (on) { hush(); train.pause(true); } else if (minute >= 0) train.play(now.e.kind, type, minute, w.moves[minute][0]); };
+  const pause = on => { paused = on; last = Date.now(); $('pause').textContent = on ? 'Chalu karo' : 'Ruko'; if (on) { hush(); train.pause(true); } else if (minute >= 0) train.play(now.look, type, minute, w.moves[minute][0]); };
   $('pause').onclick = () => pause(!paused); pause(false);
   const tick = () => {
     if (mine !== turn) return;
     const t = Date.now(); if (document.hidden && !paused) pause(true); if (!paused) done += t - last; last = t;
     if (done >= 5 * MINUTE) return finish(shout, w);
     const m = Math.floor(done / MINUTE), left = Math.ceil((MINUTE - (done % MINUTE)) / 1000);
-    if (m !== minute) { minute = m; beep(); [$('move').textContent, $('tip').textContent] = w.moves[m]; train.play(now.e.kind, type, m, w.moves[m][0]); if (m < 4) load(now.e.kind, type + (m + 2)); shout(m); }
+    if (m !== minute) { minute = m; beep(); [$('move').textContent, $('tip').textContent] = w.moves[m]; train.play(now.look, type, m, w.moves[m][0]); if (m < 4) load(now.look, type + (m + 2)); shout(m); }
     $('clock').textContent = left; [...$('nth').children].forEach((li, k) => li.style.setProperty('--p', Math.min(1, Math.max(0, done / MINUTE - k))));
   };
   timer = setInterval(tick, 200); tick();
@@ -78,5 +79,5 @@ function finish(shout, w) {
   clearInterval(timer); lock?.release().catch(() => {}); lock = null; fanfare();
   const p = plan(me, now.kcal), used = burn(w.met, p.kg, 5);
   $('bail-text').replaceChildren(...(p.count ? [`${n0(used)} calories kharch.`, ' ', used < now.kcal ? `Baaki ${n0(now.kcal - used)} ke liye ${minutesFor(now.kcal - used, 4.8, p.kg)} minute tez walk.` : 'Hisaab barabar!'] : ['Packet haar gaya, aap jeet gaye.']));
-  train.stop(); fallen.play(now.e.kind, 'bail', 0, 'Packet thak kar gir gaya', type); $('bail-card').onclick = () => frame(bail({ kind: now.e.kind, type, burnt: p.count ? Math.round(used) : 0 }), 'Zamanat card'); step('bail'); $('bail-title').focus({ preventScroll: true }); shout(5);
+  train.stop(); fallen.play(now.look, 'bail', 0, 'Packet thak kar gir gaya', type); $('bail-card').onclick = () => frame(bail({ kind: now.e.kind, type, burnt: p.count ? Math.round(used) : 0 }), 'Zamanat card'); step('bail'); $('bail-title').focus({ preventScroll: true }); shout(5);
 }

@@ -6,6 +6,7 @@ import { amounts, spoons } from '/label.js';
 import { tr, t, english, lang } from '/lang.js';
 import { wanted, show as frame } from '/poster.js';
 import { enter } from '/room.js';
+import { lookOf } from '/toon.js';
 import { wake, gavel, sting, stamp, fanfare, gasp, murmur, say, hush } from '/sound.js';
 const $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
 const post = (path, body) => fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -31,7 +32,7 @@ export async function trial(label, grams, sample) {
   const clip = voicebox(label, grams, e);
   const court = $('court'); court.className = ''; $('verdict').hidden = $('ends').hidden = $('floor').hidden = $('exhibit').hidden = true; $('next').hidden = false;
   $('shout').hidden = true; caption(''); $('who').textContent = '';
-  const { cast, look, shock, ready } = await enter(court.querySelector('.stage'), e.kind);
+  const { cast, look, shock, ready } = await enter(court.querySelector('.stage'), lookOf(label));
   if (gone()) return;
 
   // Gives the user the floor and waits for words, spoken, tapped or typed. Resolves to null when they pass.

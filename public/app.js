@@ -5,8 +5,8 @@ import * as arena from '/duel.js';
 import { start } from '/lang.js';
 import { setup as posters } from '/poster.js';
 import { seat } from '/actors.js';
-import { kindOf } from '/court.js';
-import { wake as wakeAudio, beep } from '/sound.js';
+import { lookOf, wear } from '/toon.js';
+import { wake as wakeAudio, beep, fanfare } from '/sound.js';
 import { FIELDS, amounts, spoons, dayShare, level, impossible, disagreements } from '/label.js';
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -15,18 +15,20 @@ const NAMES = { net: 'Poora packet (g ya ml)', serving: '1 serving (g ya ml)', e
 const ERRORS = { busy: 'Bahut bheed hai. Ek minute baad try karo.', credits: 'Aaj ki dukaan band hai. Sample try karo.', bad_image: 'Yeh photo nahi chali. Doosri photo lo.', reader: 'Label padhne mein dikkat hui. Phir se try karo.', offline: 'Internet nahi mil raha. Connection check karo.' };
 
 /* ---------- camera ---------- */
+let posing = false;  // true while photographing the front of the packet for its toon
 let rivals = false;   // true while picking packets for a match
 let stream, timer, busy = false, misses = 0, run = 0;
 const probe = el('canvas', { width: 320, height: 320 }), pctx = probe.getContext('2d', { willReadFrequently: true });
 let said = ''; const hint = t => { if (said !== t || !$('hint').textContent) $('hint').textContent = said = t; };
 
-async function openCamera() {
+async function openCamera(pose) {
+  posing = pose === true; $('pose-pick').hidden = !posing; $('scan').classList.toggle('pose', posing);
   wakeAudio(); show('scan'); $('still').hidden = true; $('scan').classList.remove('busy', 'got'); hint('Camera khul raha hai…'); misses = 0;
   const mine = ++run;
   try {
     const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
     if (mine !== run) return s.getTracks().forEach(t => t.stop());
-    stream = s; $('cam').srcObject = s; await $('cam').play(); watch();
+    stream = s; $('cam').srcObject = s; await $('cam').play(); if (posing) { $('snap').hidden = false; hint('Packet ka chehra box mein laao'); } else watch();
   } catch { if (mine === run) { stopCamera(); hint('Camera nahi khula. Photo chuno.'); $('snap').hidden = true; } }
 }
 function stopCamera() { clearInterval(timer); stream?.getTracks().forEach(t => t.stop()); stream = null; $('cam').srcObject = null; }
@@ -94,13 +96,13 @@ const fmt = (x, d = 1) => x.toLocaleString('en-IN', { maximumFractionDigits: d }
 const TIDY = n => (n || 'Yeh packet').toLowerCase();
 
 function open(l, second, which = null) {
-  label = l; sample = which; $('trial').disabled = $('mine').disabled = $('rival').disabled = true; $('more').hidden = rivals; $('trial').textContent = 'Check ho raha hai…'; seat($('hero'), kindOf(l)); unsure = new Set(); doubts = []; const mine = run;
+  label = l; sample = which; $('trial').disabled = $('mine').disabled = $('rival').disabled = true; $('more').hidden = rivals; $('trial').textContent = 'Check ho raha hai…'; dress(); unsure = new Set(); doubts = [];
   $('name').textContent = TIDY(l.name);
   grams = l.net || l.serving || 100; $('grams').value = grams; $('unit').textContent = l.basis === '100ml' ? 'ml' : 'g';
   $('fix').open = false; drawAmount(); drawFields(); draw(); show('result'); $('big').focus({ preventScroll: true });
   status('', '');
   second.then(t => {
-    if (mine !== run) return;
+    if (label !== l) return;   // a newer packet is open; taking a toon photo meanwhile is fine
     if (sample) return settle();
     if (t === null) { ready(); return status('warn', 'Number packet se mila lo.'); }
     unsure = new Set(disagreements(label, t)); recheck(); 
@@ -151,12 +153,12 @@ function draw() {
 }
 
 /* ---------- buttons ---------- */
-$('start').onclick = $('bail-again').onclick = $('duel-scan').onclick = openCamera;
-$('snap').onclick = capture;
+$('start').onclick = $('bail-again').onclick = $('duel-scan').onclick = () => openCamera();
+$('snap').onclick = () => (posing ? pose($('cam')) : capture());
 for (const b of document.querySelectorAll('[data-sample]')) seat(b, b.dataset.sample);
 const back = () => (rivals ? (show('duel'), arena.setup()) : show('home'));
 $('home-again').onclick = () => { run++; back(); };
-$('close').onclick = () => { run++; busy = false; stopCamera(); back(); };
+$('close').onclick = () => { run++; busy = false; stopCamera(); posing ? show('result') : back(); };
 $('file').onchange = $('duel-file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) readFile(f); };
 // Samples were read and checked ahead of time, so trying them is instant and costs nothing.
 for (const b of document.querySelectorAll('[data-sample]')) b.onclick = () => {
@@ -168,6 +170,25 @@ $('trial').onclick = () => { if (doubts.length) { $('fix').open = true; return $
 $('replay').onclick = () => trial(label, grams, sample);
 $('mine').onclick = $('yours').onclick = () => { leave(); show('saza'); sentence(label, grams); };
 $('exit').onclick = $('back').onclick = $('saza-back').onclick = () => { leave(); stop(); show('result'); };
+
+/* ---------- a toon of the real packet ---------- */
+function dress() { seat($('hero'), lookOf(label)); $('pose').hidden = !!sample; $('pose').textContent = lookOf(label).startsWith('toon') ? 'Toon badlo' : 'Isi packet ka toon banao'; }
+$('pose').onclick = () => { run++; openCamera(true); };
+// The frame on screen shows only part of the camera picture, so work out which part, with a little background around it.
+function framed(v) {
+  const f = document.querySelector('.frame').getBoundingClientRect(), b = v.getBoundingClientRect(), k = Math.max(b.width / v.videoWidth, b.height / v.videoHeight), pad = .09;
+  const X = (f.left - b.left - b.width / 2) / k + v.videoWidth / 2, Y = (f.top - b.top - b.height / 2) / k + v.videoHeight / 2, W = f.width / k, H = f.height / k;
+  const x = Math.max(0, X - W * pad), y = Math.max(0, Y - H * pad); return [x, y, Math.min(v.videoWidth, X + W * (1 + pad)) - x, Math.min(v.videoHeight, Y + H * (1 + pad)) - y];
+}
+async function pose(from) {
+  if (busy) return; const live = from === $('cam'), w = live ? from.videoWidth : from.width, h = live ? from.videoHeight : from.height; if (!w) return;
+  const [x, y, W, H] = live ? framed(from) : [0, 0, w, h], k = Math.min(1, 1000 / Math.max(W, H)), c = el('canvas', { width: Math.round(W * k), height: Math.round(H * k) }); c.getContext('2d').drawImage(from, x, y, W, H, 0, 0, c.width, c.height);
+  const mine = ++run; busy = true; beep(); $('still').src = c.toDataURL('image/jpeg', .8); $('still').hidden = false; $('scan').classList.add('busy', 'got'); setTimeout(() => $('scan').classList.remove('got'), 180); hint('Toon ban raha hai…'); stopCamera();
+  await new Promise(r => setTimeout(r, 60));   // let the message appear before the phone gets busy
+  try { await wear(label, c); } catch { busy = false; if (mine === run) hint(ERRORS.bad_image); return; }
+  busy = false; if (mine !== run) return; dress(); show('result'); fanfare();
+}
+$('pose-file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) try { pose(await createImageBitmap(f, { imageOrientation: 'from-image' })); } catch { hint(ERRORS.bad_image); } };
 
 /* ---------- packet vs packet ---------- */
 function toRing(item) { rivals = true; wakeAudio(); show('duel'); item ? arena.add(item) : arena.setup(); $('duel-title').focus({ preventScroll: true }); }
