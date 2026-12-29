@@ -125,7 +125,7 @@ function settle() {
 function drawAmount() {
   const u = $('unit').textContent, opts = [];
   if (label.serving && label.serving !== label.net && !doubts.includes('serving')) opts.push(['1 serving', label.serving]);
-  if (label.net && !doubts.includes('net')) opts.push(['Aadha', label.net / 2], ['Poora', label.net]);
+  if (label.net && !doubts.includes('net')) opts.push(...(label.serving === label.net / 2 && opts.length ? [] : [['Aadha', label.net / 2]]), ['Poora', label.net]);   // one serving can already be half the pack
   if (!opts.some(o => o[1] === grams) && grams > 0) opts.unshift([`${fmt(grams)} ${u}`, grams]);   // the amount in use is always one of the buttons
   $('chips').replaceChildren(...opts.map(([t, g]) => { const b = el('button', { type: 'button', textContent: t, title: `${fmt(g)} ${u}`, onclick() { grams = g; $('grams').value = g; drawAmount(); draw(); } }); b.setAttribute('aria-pressed', g === grams); return b; }));
 }
