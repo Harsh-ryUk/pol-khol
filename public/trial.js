@@ -101,7 +101,7 @@ export async function trial(label, grams, sample) {
     if (exhibit) cuts.push(setTimeout(() => { if (gone()) return; gasp(); shock(1700); look(); }, 1500), setTimeout(() => { if (!gone()) look('packet', 'defence'); }, 2600));
     const long = buffer?.duration ? buffer.duration * 1000 : 1400 + shown.length * 55; let at = 0; // no voice: leave time to read
     const timers = parts.map(p => { const t = setTimeout(() => caption(p), at); at += long * p.length / shown.length; return t; });
-    if (buffer?.duration) await Promise.race([say(buffer, cast[who].level, who === 'judge'), skipped]);
+    if (buffer?.duration) { if (await Promise.race([say(buffer, cast[who].level, who === 'judge'), skipped]) === false) $('mute').hidden = false; }
     else if (buffer === null) { $('mute').hidden = false; await Promise.race([wait(long), skipped]); }
     timers.concat(cuts.splice(0)).forEach(clearTimeout); hush(); cast[who].level(0); await wait(30);
   };

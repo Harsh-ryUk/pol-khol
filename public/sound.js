@@ -1,9 +1,21 @@
 // One audio context for everything: beep, court sounds and voices.
-let ctx, out, meter, hall, playing = null;
+let ctx, out, meter, hall, playing = null, loop;
+// iPhones mute web sound when the phone is on silent, unless the page says it is playing real audio.
+export function session(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch {} }
+// Older iPhones have no such setting, but a silent looping clip has the same effect.
+function unmute() {
+  if (navigator.audioSession || loop || !/iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent)) return;
+  const n = 4000, b = new DataView(new ArrayBuffer(44 + n)), put = (at, s) => [...s].forEach((c, i) => b.setUint8(at + i, c.charCodeAt(0)));
+  put(0, 'RIFF'); b.setUint32(4, 36 + n, true); put(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); put(36, 'data'); b.setUint32(40, n, true); for (let i = 0; i < n; i++) b.setUint8(44 + i, 128);
+  loop = Object.assign(new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))), { loop: true }); loop.setAttribute('playsinline', ''); loop.play().catch(() => { loop = null; });
+}
+// The camera, the mic, a call or a locked screen can all pause sound. Every touch brings it back.
+if (typeof document !== 'undefined') for (const e of ['touchend', 'click']) document.addEventListener(e, () => { if (ctx && ctx.state !== 'running') wake(); }, { capture: true, passive: true });
 export function wake() {
+  session('playback'); unmute();
   try {
     if (!ctx) { ctx = new AudioContext(); out = ctx.createDynamicsCompressor(); out.connect(ctx.destination); meter = ctx.createAnalyser(); meter.fftSize = 512; meter.connect(out); hall = room(); }
-    ctx.resume();
+    ctx.resume().catch(() => {});
   } catch {}
 }
 // Deep shelf plus a short stone-hall echo, so the judge sounds heavy.
@@ -39,12 +51,17 @@ function speech(b) {
   const d = b.getChannelData(0), n = d.length; let a = 0, z = n - 1; while (a < n && Math.abs(d[a]) < .012) a++; while (z > a && Math.abs(d[z]) < .012) z--;
   return [Math.max(0, a / b.sampleRate - .02), Math.min(b.duration, z / b.sampleRate + .07)];
 }
-// Plays a voice clip; onLevel gets 0..1 for the mouth. Resolves when it ends or is hushed.
-export function say(buffer, onLevel, heavy) {
-  return new Promise(done => {
+// Plays a voice clip; onLevel gets 0..1 for the mouth. Resolves when it ends or is hushed: true if it was heard,
+// false if the phone kept sound switched off, in which case it takes as long as the line would, so captions can be read.
+export async function say(buffer, onLevel, heavy) {
+  if (ctx.state !== 'running') { ctx.resume().catch(() => {}); for (let i = 0; i < 10 && ctx.state !== 'running'; i++) await new Promise(r => setTimeout(r, 50)); }
+  if (ctx.state !== 'running') { await new Promise(r => setTimeout(r, buffer.duration * 1000)); return false; }
+  await new Promise(done => {
     hush(); const s = ctx.createBufferSource(), wave = new Uint8Array(meter.fftSize); s.buffer = buffer; s.connect(heavy ? hall : meter); playing = s; let on = true;
     s.onended = () => { on = false; onLevel(0); if (playing === s) playing = null; done(); };
     const [from, to] = speech(buffer); s.start(0, from, to > from ? to - from : undefined);
     (function tick() { if (!on) return; meter.getByteTimeDomainData(wave); let m = 0; for (const x of wave) m = Math.max(m, Math.abs(x - 128)); onLevel(Math.min(1, m / 70)); requestAnimationFrame(tick); })();
+    setTimeout(() => { if (on) s.onended(); }, (to - from) * 1000 + 1500);   // paused half way: never leave the scene waiting
   });
+  return true;
 }
